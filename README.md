@@ -15,6 +15,6 @@ Use the links below to navigate to the directories for each week of BMMB 852:
 * [Week 9: Create an automated workflow](./week09)
 * [Week 10: Generate peak calls for ChIP-Seq/ATAC seq](./week10)
 * [Week 11: Evaluate gene expression coverages](./week11)
-* [Week 12: Topic TBD](./week12)
+* [Week 12: Generate RNA-Seq count matrices](./week12)
 * [Week 13: Topic TBD](./week13)
 * [Week 14: Topic TBD](./week14)
