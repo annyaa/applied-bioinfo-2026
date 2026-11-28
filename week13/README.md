@@ -146,6 +146,10 @@ Rscript src/score_perform.r -i deseq2_classified.csv
 
 ## Compare the results from  edgeR and DESeq2 
 
+```
+Rscript src/compare_diff
+```
+
 As seen below, beginning from the number of genes filtered out, edgeR and deseq2 results differ.
 
 ![evalsim12](images/evalsim12.png)
@@ -159,7 +163,42 @@ As seen below, beginning from the number of genes filtered out, edgeR and deseq2
 
 ## If you rerun the simulation, do you get the same results?
 
+Run a new simulation using the folder `simul2` to save results
+
+This time, the random seed is 97. 168 genes changed and 139 passed the filter. We will miss 168-139 = 29 genes.
 
 ![evalsim15](images/evalsim15.png)
+
+### Here, we see edgeR outputs
+
+![evalsim16](images/evalsim16.png)
+
+### Here, we see deseq2 outputs
+
+![evalsim17](images/evalsim17.png)
+
+### Examine TP, FP, TN, FN for edgeR
+
+![evalsim18](images/evalsim18.png)
+
+### Examine TP, FP, TN, FN for deseq2
+
+![evalsim19](images/evalsim19.png)
+
+### Inspect the false positives and negatives for edgeR
+
+![evalsim20](images/evalsim20.png)
+
+### Inspect the false positives and negatives for deseq2
+
+![evalsim21](images/evalsim21.png)
+
+### Compare the deseq2 and edgeR results
+
+![evalsim22](images/evalsim22.png)
+
+Again, edgeR seems more accurate.
+
+![evalsim23](images/evalsim23.png)
 
 
