@@ -5,7 +5,17 @@ Previously, we ran a differential expression analysis on simulated data. Here, w
 
 ## Run a simulation then perform a differential expression analysis on the simulated data.
 
+Below is the necessary script to perform an RNA-Seq simulation and create simulated_design.csv and simulated_counts.csv
+
+```
+Rscript src/simulate_counts.r
+```
+
 ![evalsim01](images/evalsim01.png)
+
+From the above, while 183 genes changed in this simulation, 151 of them passed the coverage filter.
+
+We can already expect that in this simulated experiment we will miss 183-151 = 32 genes because of insufficient coverage.
 
 
 ## Run deseq2 and edgeR analyses on the simulated data
@@ -74,29 +84,46 @@ Rscript src/false_diagnose.r -i deseq2_classified.csv
 
 ![evalsim06](images/evalsim06.png)
 
+### From the above, we see that for edgeR:
+
+- GENE-2418 and GENE-8763, both false positives and have no overlap between groups. Every single number in one group is clearly higher than every single number in the other group, with an empty gap between them. Both have very low p-values and low FDR yet they are marked as unchanged.
+
+- GENE-2549 and GENE-9186: Both genes were faslse negatives but they have zero overlap and very low raw PValues . However, by testing 2,240 genes at once with only 3 replicates per group the strict penalty needed meant they did not make it into the 60 genes with FDR below 0.05. They ended up being just borderline (0.062 and 0.065) and got labeled non-significant.
+
+- GENE-3779 was also a false negative. In group A, there is very high dispersion such that A3(5503) is more than 10x of A1 or A2 (496.2, 180.1). While groups A and B overlap, B2 (1268.6) is also over 40x higher than B1 or B2 (4.0, 27.0) hence a dispersion penalty is applied. 
+
+- GENE-3650 and GENE-8850: False negatives, both have inflated variance estimates (361.3 vs 21.5 and 542.5 vs 295.4)
+
+### **Now Deseq2**
+
 ![evalsim07](images/evalsim07.png)
 
+### From the above, we see that for deseq2:
 
-## Come up with one (or more) scoring formula(s) that use these values to quantify the performanc as a single number
+- GENE-2418 and GENE-8763, both false positives as with edgeR. Interestingly, p-values and FDR are even lower using DESeq2 (6.179e-08 and 4.133e-06 vs 0.0004201 0.02189; 2.050e-06 and 1.073e-04 vs 0.0008977 0.03591)
 
-1. Option 1: The F1 score, which takes into account precision and recall but excludes true negatives
+- GENE-8309 and GENE-2870: According to gemini, these got FDR = 1.000 because of a two-step interaction inside deseq2.r such that while edgeR dropped these low-count genes before testing via filterByExpr(), DESeq2 tested them, gave them tiny raw p-values, and then effectively dropped them after testing via independent filtering.
 
-2. Option 2: The Matthews correlation coefficient (MCC), a metric considered more informative because it "produces a high score only if the prediction obtained good results in all of the four confusion matrix categories (true positives, false negatives, true negatives, and false positives), proportionally both to the size of positive elements and the size of negative elements in the dataset."
+- GENE-29 (A = [24.8, 53.6, 4.9], B = [5.9, 4.0, 6.9]: Replicate A3 (4.9) drops right into Group B's range, inflating within-group dispersion enough to hold FDR at 0.099.
 
-https://pmc.ncbi.nlm.nih.gov/articles/PMC9938573/
+- GENE-6195: False negative in both edgeR and deseq2.
 
- https://pmc.ncbi.nlm.nih.gov/articles/PMC6941312/
+**Based on the above observations, it does seem the first step to improve the error rates would be to increase the number of replicates from 3 in future simulations**
 
 
-Check out the [Project Documentation](https://example.com) for more details.
+## Come up with one (or more) scoring formula(s) that use these values to quantify the performance as a single number
 
-Below are the formulae for MCC, F1, and You
+1. Option 1: The **F1 score**, which takes into account precision and recall but excludes true negatives
+
+2. Option 2: The **Matthews correlation coefficient (MCC)**, a [metric](https://pmc.ncbi.nlm.nih.gov/articles/PMC9938573/) considered more [informative](https://pmc.ncbi.nlm.nih.gov/articles/PMC6941312/) because it "produces a high score only if the prediction obtained good results in all of the four confusion matrix categories (true positives, false negatives, true negatives, and false positives), proportionally both to the size of positive elements and the size of negative elements in the dataset."
+
+Below are the formulae for MCC, F1, and, comparatively, accuracy. 
 
 ![evalsim10](images/evalsim10.png)
 
 ![evalsim11](images/evalsim11.png)
 
-3. Option 3: Youden's J which ranges between 0 and 1 with 1 only posible if there are both zero false positives and zero false negatives. It is coputed using the [formula](https://acsjournals.onlinelibrary.wiley.com/doi/epdf/10.1002/1097-0142%281950%293%3A1%3C32%3A%3AAID-CNCR2820030106%3E3.0.CO%3B2-3) below:
+3. Option 3: **Youden's J** which ranges between 0 and 1 with 1 only posible if there are both zero false positives and zero false negatives. It is coputed using the [formula](https://acsjournals.onlinelibrary.wiley.com/doi/epdf/10.1002/1097-0142%281950%293%3A1%3C32%3A%3AAID-CNCR2820030106%3E3.0.CO%3B2-3) below:
 
 ![evalsim14](images/evalsim14.png)
 
@@ -108,18 +135,24 @@ Rscript src/score_perform.r -i edger_classified.csv
 Rscript src/score_perform.r -i deseq2_classified.csv
 ```
 
+### Below, score edgeR performance
+
 ![evalsim08](images/evalsim08.png)
+
+### Below score deseq2 performance
 
 ![evalsim09](images/evalsim09.png)
 
 
 ## Compare the results from  edgeR and DESeq2 
 
-As seen below, 
-evaluate whether they produce the same results?
-Which method seems to be more accurate?
+As seen below, beginning from the number of genes filtered out, edgeR and deseq2 results differ.
 
 ![evalsim12](images/evalsim12.png)
+
+**We see that for all three scoring formulas, edgeR is seemingly more accurate than DESeq2.**
+
+### Below, we zoom in on and inspect the genes that only one method detected (edgeR-only vs. DESeq2-only TP):
 
 ![evalsim13](images/evalsim13.png)
 
