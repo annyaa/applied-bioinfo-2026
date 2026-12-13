@@ -47,7 +47,8 @@ if (!is.null(opt$shape_by) && !opt$shape_by %in% names(design)) {
 
 1. Create the necessary directories *src, pdf, data*
 
-``` make setup
+``` 
+make setup
 ```
 
 2. Download the design file and count matrix
