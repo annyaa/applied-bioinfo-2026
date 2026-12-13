@@ -17,4 +17,5 @@ Use the links below to navigate to the directories for each week of BMMB 852:
 * [Week 11: Evaluate gene expression coverages](./week11)
 * [Week 12: Generate RNA-Seq count matrices](./week12)
 * [Week 13: Evaluate RNA-seq simulations](./week13)
-* [Week 14: Topic TBD](./week14)
+* [Week 14: Generate visualization plots](./week14)
+* [Week 15: Perform a functional enrichment analysis](./week15)
